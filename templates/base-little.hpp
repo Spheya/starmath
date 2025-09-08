@@ -260,7 +260,7 @@ namespace star {
 	template<> STAR_FUNCTION double rsqrt<double>(double value) noexcept { return ::rsqrt(value); }
 #endif
 
-	STAR_FUNCTION constexpr bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
+	STAR_FUNCTION bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
 
 	template<typename T> STAR_FUNCTION constexpr T lerp(T a, T b, T t) noexcept { return t * b + (T(1) - t) * a; }
 	template<typename T, unsigned S> STAR_FUNCTION constexpr vec<T, S> lerp(vec<T, S> a, vec<T, S> b, T t) noexcept { return t * b + (T(1) - t) * a; }
