@@ -1,0 +1,279 @@
+{
+
+    "function_template": "${template} STAR_FUNCTION ${constexpr} ${return_type} ${function_name}(${parameters}) ${noexcept} { ${body} }",
+
+    "types": [
+        {
+            "size": 2,
+            "vector_components": [ "x", "y" ],
+            "matrix_components": [ "_00", "_01", "_10", "_11" ]
+        },
+        {
+            "size": 3,
+            "vector_components": [ "x", "y", "z" ],
+            "matrix_components": [ "_00", "_01", "_02", "_10", "_11", "_12", "_20", "_21", "_22" ]
+        },
+        {
+            "size": 4,
+            "vector_components": [ "x", "y", "z", "w" ],
+            "matrix_components": [ "_00", "_01", "_02", "_03", "_10", "_11", "_12", "_13", "_20", "_21", "_22", "_23", "_30", "_31", "_32", "_33" ]
+        }
+    ],
+
+    "operator_templates": {
+        "unary_operators": {
+            "options": [ 
+                { "name": "operator+", "option": "+" },
+                { "name": "operator-", "option": "-" },
+                { "name": "operator~", "option": "~" },
+                { "name": "operator!", "option": "!" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} vec",        "body": "${option}vec.${component}", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& mat", "body": "${option}mat.${component}", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true }
+            ]
+        },
+
+        "binary_operators": {
+            "options": [
+                { "name": "operator+",  "option": "+"  },
+                { "name": "operator-",  "option": "-"  },
+                { "name": "operator*",  "option": "*"  },
+                { "name": "operator/",  "option": "/"  },
+                { "name": "operator%",  "option": "%"  },
+                { "name": "operator&",  "option": "&"  },
+                { "name": "operator|",  "option": "|"  },
+                { "name": "operator^",  "option": "^"  },
+                { "name": "operator<<", "option": "<<" },
+                { "name": "operator>>", "option": ">>" },
+                { "name": "operator&&", "option": "&&" },
+                { "name": "operator||", "option": "||" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} lhs, ${type} rhs",          "body": "lhs.${component} ${option} rhs.${component}", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true},
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} lhs, ${scalar} rhs",        "body": "lhs.${component} ${option} rhs"             , "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true},
+                { "type": "vec", "return_type": "${type}", "parameters": "${scalar} lhs, ${type} rhs",        "body": "lhs ${option} rhs.${component}"             , "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true},
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& lhs, ${scalar} rhs", "body": "lhs.${component} ${option} rhs"             , "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true},
+                { "type": "mat", "return_type": "${type}", "parameters": "${scalar} lhs, const ${type}& rhs", "body": "lhs ${option} rhs.${component}"             , "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true}
+            ]
+        },
+
+        "assignment_operators": {
+            "options": [
+                { "name": "operator+=",  "option": "+="  },
+                { "name": "operator-=",  "option": "-="  },
+                { "name": "operator*=",  "option": "*="  },
+                { "name": "operator/=",  "option": "/="  },
+                { "name": "operator%=",  "option": "%="  },
+                { "name": "operator&=",  "option": "&="  },
+                { "name": "operator|=",  "option": "|="  },
+                { "name": "operator^=",  "option": "^="  },
+                { "name": "operator<<=", "option": "<<=" },
+                { "name": "operator>>=", "option": ">>=" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}&", "parameters": "${type}& lhs, ${type} rhs",   "body": "lhs.${component} ${option} rhs.${component}", "separator": "; ", "prefix": "", "suffix": "; return lhs;", "unroll": true },
+                { "type": "vec", "return_type": "${type}&", "parameters": "${type}& lhs, ${scalar} rhs", "body": "lhs.${component} ${option} rhs"             , "separator": "; ", "prefix": "", "suffix": "; return lhs;", "unroll": true },
+                { "type": "mat", "return_type": "${type}&", "parameters": "${type}& lhs, ${scalar} rhs", "body": "lhs.${component} ${option} rhs"             , "separator": "; ", "prefix": "", "suffix": "; return lhs;", "unroll": true }
+            ]
+        },
+
+        "equals": {
+            "options": [
+                { "name": "operator==", "option": "" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "bool", "parameters": "${type} lhs, ${type} rhs", "body": "lhs.${component} == rhs.${component}", "separator": " && ", "prefix": "return ", "suffix": ";", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${type}& lhs, const ${type}& rhs", "body": "lhs.${component} == rhs.${component}", "separator": " && ", "prefix": "return ", "suffix": ";", "unroll": true }
+            ]
+        },
+
+        "not_equals": {
+            "options": [
+                { "name": "operator!=", "option": "" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "bool", "parameters": "${type} lhs, ${type} rhs", "body": "lhs.${component} != rhs.${component}", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${type}& lhs, const ${type}& rhs", "body": "lhs.${component} != rhs.${component}", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true }
+            ]
+        }
+    },
+
+    "templates": {
+        "boolean_operations": {
+            "options": [
+                { "name": "smallerThan",      "option": "<"  },
+                { "name": "greaterThan",      "option": ">"  },
+                { "name": "smallerThanEqual", "option": "<=" },
+                { "name": "greaterthanEqual", "option": ">=" },
+                { "name": "equal",            "option": "==" },
+                { "name": "notEqual",         "option": "!=" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "sca", "return_type": "${bool_type}", "parameters": "${type} lhs, ${type} rhs",   "body": "return lhs ${option} rhs;", "separator": "", "prefix": "", "suffix": "",   "unroll": false },
+                { "type": "vec", "return_type": "${bool_type}", "parameters": "${type} lhs, ${type} rhs",   "body": "lhs.${component} ${option} rhs.${component}", "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  },
+                { "type": "vec", "return_type": "${bool_type}", "parameters": "${type} lhs, ${scalar} rhs", "body": "lhs.${component} ${option} rhs",              "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  },
+                { "type": "vec", "return_type": "${bool_type}", "parameters": "${scalar} lhs, ${type} rhs", "body": "lhs ${option} rhs.${component}",              "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  },
+                { "type": "mat", "return_type": "${bool_type}", "parameters": "const ${type}& lhs, const ${type}& rhs",   "body": "lhs.${component} ${option} rhs.${component}", "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  },
+                { "type": "mat", "return_type": "${bool_type}", "parameters": "const ${type}& lhs, ${scalar} rhs", "body": "lhs.${component} ${option} rhs",              "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  },
+                { "type": "mat", "return_type": "${bool_type}", "parameters": "${scalar} lhs, const ${type}& rhs", "body": "lhs ${option} rhs.${component}",              "separator": ", ", "prefix": "return ${bool_type}(", "suffix": ");", "unroll": true  }
+            ]
+        },
+
+        "any": {
+            "options": [ { "name": "any", "option": "" } ],
+            "templated": false,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "sca", "return_type": "bool", "parameters": "${bool_type} b",   "body": "return b;", "separator": "", "prefix": "", "suffix": "", "unroll": false },
+                { "type": "vec", "return_type": "bool", "parameters": "${bool_type} vec", "body": "vec.${component}", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${bool_type}& mat", "body": "mat.${component}", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true }
+            ]
+        },
+
+        "all": {
+            "options": [ { "name": "all", "option": "" } ],
+            "templated": false,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "sca", "return_type": "bool", "parameters": "${bool_type} b",   "body": "return b;", "separator": "", "prefix": "", "suffix": "", "unroll": false },
+                { "type": "vec", "return_type": "bool", "parameters": "${bool_type} vec", "body": "vec.${component}", "separator": " && ", "prefix": "return ", "suffix": ";", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${bool_type}& mat", "body": "mat.${component}", "separator": " && ", "prefix": "return ", "suffix": ";", "unroll": true }
+            ]
+        },
+
+        "none": {
+            "options": [ { "name": "none", "option": "" } ],
+            "templated": false,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "sca", "return_type": "bool", "parameters": "${bool_type} b",   "body": "return !b;", "separator": "", "prefix": "", "suffix": "", "unroll": false },
+                { "type": "vec", "return_type": "bool", "parameters": "${bool_type} vec", "body": "vec.${component}", "separator": " || ", "prefix": "return !(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${bool_type}& mat", "body": "mat.${component}", "separator": " || ", "prefix": "return !(", "suffix": ");", "unroll": true }
+            ]
+        },
+
+        "component_wise_functions_unary_constexpr": {
+            "options": [
+                { "name": "sign",  "option": "star::sign" },
+                { "name": "sqr",   "option": "star::sqr"  },
+                { "name": "rcp",   "option": "star::rcp"  }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} vec", "body": "${option}(vec.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& mat", "body": "${option}(mat.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true }
+            ]
+        },
+
+        "component_wise_functions_unary": {
+            "options": [
+                { "name": "trunc", "option": "star::trunc" },
+                { "name": "round", "option": "star::round" },
+                { "name": "floor", "option": "star::floor" },
+                { "name": "ceil",  "option": "star::ceil"  },
+                { "name": "fract", "option": "star::fract" },
+                { "name": "abs",   "option": "star::abs"   },
+                { "name": "sqrt",  "option": "star::sqrt"  },
+                { "name": "rsqrt", "option": "star::rsqrt" },
+                { "name": "exp",   "option": "star::exp"   },
+                { "name": "ln",    "option": "star::ln"    },
+                { "name": "sin",   "option": "star::sin"   },
+                { "name": "cos",   "option": "star::cos"   },
+                { "name": "tan",   "option": "star::tan"   },
+                { "name": "asin",  "option": "star::asin"  },
+                { "name": "acos",  "option": "star::acos"  },
+                { "name": "atan",  "option": "star::atan"  },
+                { "name": "sinh",  "option": "star::sinh"  },
+                { "name": "cosh",  "option": "star::cosh"  },
+                { "name": "tanh",  "option": "star::tanh"  },
+                { "name": "fastSqrt",  "option": "star::fastSqrt"  },
+                { "name": "fastRsqrt", "option": "star::fastRsqrt" },
+                { "name": "fastPow",   "option": "star::fastPow" },
+                { "name": "fastExp",   "option": "star::fastExp" },
+                { "name": "fastLn",    "option": "star::fastLn" },
+                { "name": "fastSin",   "option": "star::fastSin" },
+                { "name": "fastCos",   "option": "star::fastCos" },
+                { "name": "fastTan",   "option": "star::fastTan" }
+            ],
+            "templated": true,
+            "constexpr": false,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} vec", "body": "${option}(vec.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& mat", "body": "${option}(mat.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true }
+            ]
+        },
+
+        "component_wise_functions_binary": {
+            "options": [
+                { "name": "min",  "option": "star::min"  },
+                { "name": "max",  "option": "star::max"  },
+                { "name": "mod",  "option": "star::mod"  },
+                { "name": "pow",  "option": "star::pow"  },
+                { "name": "atan", "option": "star::atan" }
+            ],
+            "templated": true,
+            "constexpr": false,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} a, ${type} b",               "body": "${option}(a.${component}, b.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "vec", "return_type": "${type}", "parameters": "${scalar} a, ${type} b",             "body": "${option}(a, b.${component})",              "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} a, ${scalar} b",             "body": "${option}(a.${component}, b)",              "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& a, const ${type}& b", "body": "${option}(a.${component}, b.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "${scalar} a, const ${type}& b",      "body": "${option}(a, b.${component})",              "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& a, ${scalar} b",      "body": "${option}(a.${component}, b)",              "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true }
+            ]
+        },
+
+        "bad_float": {
+            "options": [
+                { "name": "badFloat",  "option": "star::badFloat" }
+            ],
+            "templated": true,
+            "constexpr": false,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "bool", "parameters": "${type} vec", "body": "${option}(vec.${component})", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true },
+                { "type": "mat", "return_type": "bool", "parameters": "const ${type}& mat", "body": "${option}(mat.${component})", "separator": " || ", "prefix": "return ", "suffix": ";", "unroll": true }
+            ]
+        }
+
+    }
+}
