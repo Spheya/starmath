@@ -201,33 +201,34 @@
 
         "component_wise_functions_unary": {
             "options": [
-                { "name": "trunc", "option": "star::trunc" },
-                { "name": "round", "option": "star::round" },
-                { "name": "floor", "option": "star::floor" },
-                { "name": "ceil",  "option": "star::ceil"  },
-                { "name": "fract", "option": "star::fract" },
-                { "name": "abs",   "option": "star::abs"   },
-                { "name": "sqrt",  "option": "star::sqrt"  },
-                { "name": "rsqrt", "option": "star::rsqrt" },
-                { "name": "exp",   "option": "star::exp"   },
-                { "name": "ln",    "option": "star::ln"    },
-                { "name": "sin",   "option": "star::sin"   },
-                { "name": "cos",   "option": "star::cos"   },
-                { "name": "tan",   "option": "star::tan"   },
-                { "name": "asin",  "option": "star::asin"  },
-                { "name": "acos",  "option": "star::acos"  },
-                { "name": "atan",  "option": "star::atan"  },
-                { "name": "sinh",  "option": "star::sinh"  },
-                { "name": "cosh",  "option": "star::cosh"  },
-                { "name": "tanh",  "option": "star::tanh"  },
+                { "name": "clamp01",   "option": "star::clamp01"   },
+                { "name": "trunc",     "option": "star::trunc"     },
+                { "name": "round",     "option": "star::round"     },
+                { "name": "floor",     "option": "star::floor"     },
+                { "name": "ceil",      "option": "star::ceil"      },
+                { "name": "fract",     "option": "star::fract"     },
+                { "name": "abs",       "option": "star::abs"       },
+                { "name": "sqrt",      "option": "star::sqrt"      },
+                { "name": "rsqrt",     "option": "star::rsqrt"     },
+                { "name": "exp",       "option": "star::exp"       },
+                { "name": "ln",        "option": "star::ln"        },
+                { "name": "sin",       "option": "star::sin"       },
+                { "name": "cos",       "option": "star::cos"       },
+                { "name": "tan",       "option": "star::tan"       },
+                { "name": "asin",      "option": "star::asin"      },
+                { "name": "acos",      "option": "star::acos"      },
+                { "name": "atan",      "option": "star::atan"      },
+                { "name": "sinh",      "option": "star::sinh"      },
+                { "name": "cosh",      "option": "star::cosh"      },
+                { "name": "tanh",      "option": "star::tanh"      },
                 { "name": "fastSqrt",  "option": "star::fastSqrt"  },
                 { "name": "fastRsqrt", "option": "star::fastRsqrt" },
-                { "name": "fastPow",   "option": "star::fastPow" },
-                { "name": "fastExp",   "option": "star::fastExp" },
-                { "name": "fastLn",    "option": "star::fastLn" },
-                { "name": "fastSin",   "option": "star::fastSin" },
-                { "name": "fastCos",   "option": "star::fastCos" },
-                { "name": "fastTan",   "option": "star::fastTan" }
+                { "name": "fastPow",   "option": "star::fastPow"   },
+                { "name": "fastExp",   "option": "star::fastExp"   },
+                { "name": "fastLn",    "option": "star::fastLn"    },
+                { "name": "fastSin",   "option": "star::fastSin"   },
+                { "name": "fastCos",   "option": "star::fastCos"   },
+                { "name": "fastTan",   "option": "star::fastTan"   }
             ],
             "templated": true,
             "constexpr": false,
@@ -261,11 +262,27 @@
             ]
         },
 
+        "clamp": {
+            "options": [
+                { "name": "clamp",  "option": "star::clamp" }
+            ],
+            "templated": true,
+            "constexpr": true,
+            "noexcept": true,
+
+            "templates": [
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} a, ${type} b, ${type} c",                      "body": "${option}(a.${component}, b.${component}, c.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "vec", "return_type": "${type}", "parameters": "${type} a, ${scalar} b, ${scalar} c",                  "body": "${option}(a.${component}, b, c)",                           "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "const ${type}& a, const ${type}& b, const ${type}& c", "body": "${option}(a.${component}, b.${component}, c.${component})", "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true },
+                { "type": "mat", "return_type": "${type}", "parameters": "${scalar} a, ${scalar} b, ${scalar} c",                "body": "${option}(a.${component}, b, c)",                           "separator": ", ", "prefix": "return ${type}(", "suffix": ");", "unroll": true }
+            ]
+        },
+
         "bad_float": {
             "options": [
                 { "name": "badFloat",  "option": "star::badFloat" }
             ],
-            "templated": true,
+            "templated": false,
             "constexpr": false,
             "noexcept": true,
 

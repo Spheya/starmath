@@ -124,7 +124,7 @@ namespace star {
 		STAR_FUNCTION constexpr iterator begin() noexcept { return data(); };
 		STAR_FUNCTION constexpr const_iterator begin() const noexcept { return data(); }
 		STAR_FUNCTION constexpr iterator end() noexcept { return data() + size(); };
-		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data + size(); }
+		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data() + size(); }
 	};
 
 	template<typename T>
@@ -202,7 +202,7 @@ namespace star {
 		STAR_FUNCTION constexpr iterator begin() noexcept { return data(); };
 		STAR_FUNCTION constexpr const_iterator begin() const noexcept { return data(); }
 		STAR_FUNCTION constexpr iterator end() noexcept { return data() + size(); };
-		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data + size(); }
+		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data() + size(); }
 
 		STAR_FUNCTION constexpr static mat<T, S> identity() noexcept { return mat_base<T, S>::identity(); }
 	};
@@ -272,6 +272,8 @@ namespace star {
 
 	template<typename T> STAR_FUNCTION constexpr T min(T a, T b) noexcept { return a < b ? a : b; }
 	template<typename T> STAR_FUNCTION constexpr T max(T a, T b) noexcept { return a > b ? a : b; }
+	template<typename T> STAR_FUNCTION constexpr T clamp(T a, T min, T max) noexcept { return a < min ? min : (a > max ? max : a); }
+	template<typename T> STAR_FUNCTION constexpr T clamp01(T a) noexcept { return a < T(0) ? T(0) : (a > T(1) ? T(1) : a); }
 	template<typename T> STAR_FUNCTION constexpr T sign(T value) noexcept { return value < T(0) ? T(-1) : (value > T(0) ? T(1) : T(0)); }
 	template<typename T> STAR_FUNCTION constexpr T sqr(T value) noexcept { return value * value; }
 	template<typename T> STAR_FUNCTION constexpr T rcp(T value) noexcept { return T(1) / value; }

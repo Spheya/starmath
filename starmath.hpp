@@ -124,7 +124,7 @@ namespace star {
 		STAR_FUNCTION constexpr iterator begin() noexcept { return data(); };
 		STAR_FUNCTION constexpr const_iterator begin() const noexcept { return data(); }
 		STAR_FUNCTION constexpr iterator end() noexcept { return data() + size(); };
-		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data + size(); }
+		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data() + size(); }
 	};
 
 	template<typename T>
@@ -202,7 +202,7 @@ namespace star {
 		STAR_FUNCTION constexpr iterator begin() noexcept { return data(); };
 		STAR_FUNCTION constexpr const_iterator begin() const noexcept { return data(); }
 		STAR_FUNCTION constexpr iterator end() noexcept { return data() + size(); };
-		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data + size(); }
+		STAR_FUNCTION constexpr const_iterator end() const noexcept { return data() + size(); }
 
 		STAR_FUNCTION constexpr static mat<T, S> identity() noexcept { return mat_base<T, S>::identity(); }
 	};
@@ -272,6 +272,8 @@ namespace star {
 
 	template<typename T> STAR_FUNCTION constexpr T min(T a, T b) noexcept { return a < b ? a : b; }
 	template<typename T> STAR_FUNCTION constexpr T max(T a, T b) noexcept { return a > b ? a : b; }
+	template<typename T> STAR_FUNCTION constexpr T clamp(T a, T min, T max) noexcept { return a < min ? min : (a > max ? max : a); }
+	template<typename T> STAR_FUNCTION constexpr T clamp01(T a) noexcept { return a < T(0) ? T(0) : (a > T(1) ? T(1) : a); }
 	template<typename T> STAR_FUNCTION constexpr T sign(T value) noexcept { return value < T(0) ? T(-1) : (value > T(0) ? T(1) : T(0)); }
 	template<typename T> STAR_FUNCTION constexpr T sqr(T value) noexcept { return value * value; }
 	template<typename T> STAR_FUNCTION constexpr T rcp(T value) noexcept { return T(1) / value; }
@@ -379,7 +381,7 @@ namespace star {
 	}
 #endif
 
-	STAR_FUNCTION constexpr bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
+	STAR_FUNCTION bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
 
 	template<typename T> STAR_FUNCTION constexpr T lerp(T a, T b, T t) noexcept { return t * b + (T(1) - t) * a; }
 	template<typename T, unsigned S> STAR_FUNCTION constexpr vec<T, S> lerp(vec<T, S> a, vec<T, S> b, T t) noexcept { return t * b + (T(1) - t) * a; }
@@ -1147,6 +1149,12 @@ namespace star {
 	template<typename T> STAR_FUNCTION constexpr star::mat<T, 3> rcp(const star::mat<T, 3>& mat) noexcept { return star::mat<T, 3>(star::rcp(mat._00), star::rcp(mat._01), star::rcp(mat._02), star::rcp(mat._10), star::rcp(mat._11), star::rcp(mat._12), star::rcp(mat._20), star::rcp(mat._21), star::rcp(mat._22)); }
 	template<typename T> STAR_FUNCTION constexpr star::mat<T, 4> rcp(const star::mat<T, 4>& mat) noexcept { return star::mat<T, 4>(star::rcp(mat._00), star::rcp(mat._01), star::rcp(mat._02), star::rcp(mat._03), star::rcp(mat._10), star::rcp(mat._11), star::rcp(mat._12), star::rcp(mat._13), star::rcp(mat._20), star::rcp(mat._21), star::rcp(mat._22), star::rcp(mat._23), star::rcp(mat._30), star::rcp(mat._31), star::rcp(mat._32), star::rcp(mat._33)); }
 
+	template<typename T> STAR_FUNCTION star::vec<T, 2> clamp01(star::vec<T, 2> vec) noexcept { return star::vec<T, 2>(star::clamp01(vec.x), star::clamp01(vec.y)); }
+	template<typename T> STAR_FUNCTION star::vec<T, 3> clamp01(star::vec<T, 3> vec) noexcept { return star::vec<T, 3>(star::clamp01(vec.x), star::clamp01(vec.y), star::clamp01(vec.z)); }
+	template<typename T> STAR_FUNCTION star::vec<T, 4> clamp01(star::vec<T, 4> vec) noexcept { return star::vec<T, 4>(star::clamp01(vec.x), star::clamp01(vec.y), star::clamp01(vec.z), star::clamp01(vec.w)); }
+	template<typename T> STAR_FUNCTION star::mat<T, 2> clamp01(const star::mat<T, 2>& mat) noexcept { return star::mat<T, 2>(star::clamp01(mat._00), star::clamp01(mat._01), star::clamp01(mat._10), star::clamp01(mat._11)); }
+	template<typename T> STAR_FUNCTION star::mat<T, 3> clamp01(const star::mat<T, 3>& mat) noexcept { return star::mat<T, 3>(star::clamp01(mat._00), star::clamp01(mat._01), star::clamp01(mat._02), star::clamp01(mat._10), star::clamp01(mat._11), star::clamp01(mat._12), star::clamp01(mat._20), star::clamp01(mat._21), star::clamp01(mat._22)); }
+	template<typename T> STAR_FUNCTION star::mat<T, 4> clamp01(const star::mat<T, 4>& mat) noexcept { return star::mat<T, 4>(star::clamp01(mat._00), star::clamp01(mat._01), star::clamp01(mat._02), star::clamp01(mat._03), star::clamp01(mat._10), star::clamp01(mat._11), star::clamp01(mat._12), star::clamp01(mat._13), star::clamp01(mat._20), star::clamp01(mat._21), star::clamp01(mat._22), star::clamp01(mat._23), star::clamp01(mat._30), star::clamp01(mat._31), star::clamp01(mat._32), star::clamp01(mat._33)); }
 	template<typename T> STAR_FUNCTION star::vec<T, 2> trunc(star::vec<T, 2> vec) noexcept { return star::vec<T, 2>(star::trunc(vec.x), star::trunc(vec.y)); }
 	template<typename T> STAR_FUNCTION star::vec<T, 3> trunc(star::vec<T, 3> vec) noexcept { return star::vec<T, 3>(star::trunc(vec.x), star::trunc(vec.y), star::trunc(vec.z)); }
 	template<typename T> STAR_FUNCTION star::vec<T, 4> trunc(star::vec<T, 4> vec) noexcept { return star::vec<T, 4>(star::trunc(vec.x), star::trunc(vec.y), star::trunc(vec.z), star::trunc(vec.w)); }
@@ -1401,11 +1409,24 @@ namespace star {
 	template<typename T> STAR_FUNCTION star::mat<T, 3> atan(const star::mat<T, 3>& a, T b) noexcept { return star::mat<T, 3>(star::atan(a._00, b), star::atan(a._01, b), star::atan(a._02, b), star::atan(a._10, b), star::atan(a._11, b), star::atan(a._12, b), star::atan(a._20, b), star::atan(a._21, b), star::atan(a._22, b)); }
 	template<typename T> STAR_FUNCTION star::mat<T, 4> atan(const star::mat<T, 4>& a, T b) noexcept { return star::mat<T, 4>(star::atan(a._00, b), star::atan(a._01, b), star::atan(a._02, b), star::atan(a._03, b), star::atan(a._10, b), star::atan(a._11, b), star::atan(a._12, b), star::atan(a._13, b), star::atan(a._20, b), star::atan(a._21, b), star::atan(a._22, b), star::atan(a._23, b), star::atan(a._30, b), star::atan(a._31, b), star::atan(a._32, b), star::atan(a._33, b)); }
 
-	template<typename T> STAR_FUNCTION bool badFloat(star::vec<T, 2> vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y); }
-	template<typename T> STAR_FUNCTION bool badFloat(star::vec<T, 3> vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y) || star::badFloat(vec.z); }
-	template<typename T> STAR_FUNCTION bool badFloat(star::vec<T, 4> vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y) || star::badFloat(vec.z) || star::badFloat(vec.w); }
-	template<typename T> STAR_FUNCTION bool badFloat(const star::mat<T, 2>& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._10) || star::badFloat(mat._11); }
-	template<typename T> STAR_FUNCTION bool badFloat(const star::mat<T, 3>& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._02) || star::badFloat(mat._10) || star::badFloat(mat._11) || star::badFloat(mat._12) || star::badFloat(mat._20) || star::badFloat(mat._21) || star::badFloat(mat._22); }
-	template<typename T> STAR_FUNCTION bool badFloat(const star::mat<T, 4>& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._02) || star::badFloat(mat._03) || star::badFloat(mat._10) || star::badFloat(mat._11) || star::badFloat(mat._12) || star::badFloat(mat._13) || star::badFloat(mat._20) || star::badFloat(mat._21) || star::badFloat(mat._22) || star::badFloat(mat._23) || star::badFloat(mat._30) || star::badFloat(mat._31) || star::badFloat(mat._32) || star::badFloat(mat._33); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 2> clamp(star::vec<T, 2> a, star::vec<T, 2> b, star::vec<T, 2> c) noexcept { return star::vec<T, 2>(star::clamp(a.x, b.x, c.x), star::clamp(a.y, b.y, c.y)); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 3> clamp(star::vec<T, 3> a, star::vec<T, 3> b, star::vec<T, 3> c) noexcept { return star::vec<T, 3>(star::clamp(a.x, b.x, c.x), star::clamp(a.y, b.y, c.y), star::clamp(a.z, b.z, c.z)); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 4> clamp(star::vec<T, 4> a, star::vec<T, 4> b, star::vec<T, 4> c) noexcept { return star::vec<T, 4>(star::clamp(a.x, b.x, c.x), star::clamp(a.y, b.y, c.y), star::clamp(a.z, b.z, c.z), star::clamp(a.w, b.w, c.w)); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 2> clamp(star::vec<T, 2> a, T b, T c) noexcept { return star::vec<T, 2>(star::clamp(a.x, b, c), star::clamp(a.y, b, c)); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 3> clamp(star::vec<T, 3> a, T b, T c) noexcept { return star::vec<T, 3>(star::clamp(a.x, b, c), star::clamp(a.y, b, c), star::clamp(a.z, b, c)); }
+	template<typename T> STAR_FUNCTION constexpr star::vec<T, 4> clamp(star::vec<T, 4> a, T b, T c) noexcept { return star::vec<T, 4>(star::clamp(a.x, b, c), star::clamp(a.y, b, c), star::clamp(a.z, b, c), star::clamp(a.w, b, c)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 2> clamp(const star::mat<T, 2>& a, const star::mat<T, 2>& b, const star::mat<T, 2>& c) noexcept { return star::mat<T, 2>(star::clamp(a._00, b._00, c._00), star::clamp(a._01, b._01, c._01), star::clamp(a._10, b._10, c._10), star::clamp(a._11, b._11, c._11)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 3> clamp(const star::mat<T, 3>& a, const star::mat<T, 3>& b, const star::mat<T, 3>& c) noexcept { return star::mat<T, 3>(star::clamp(a._00, b._00, c._00), star::clamp(a._01, b._01, c._01), star::clamp(a._02, b._02, c._02), star::clamp(a._10, b._10, c._10), star::clamp(a._11, b._11, c._11), star::clamp(a._12, b._12, c._12), star::clamp(a._20, b._20, c._20), star::clamp(a._21, b._21, c._21), star::clamp(a._22, b._22, c._22)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 4> clamp(const star::mat<T, 4>& a, const star::mat<T, 4>& b, const star::mat<T, 4>& c) noexcept { return star::mat<T, 4>(star::clamp(a._00, b._00, c._00), star::clamp(a._01, b._01, c._01), star::clamp(a._02, b._02, c._02), star::clamp(a._03, b._03, c._03), star::clamp(a._10, b._10, c._10), star::clamp(a._11, b._11, c._11), star::clamp(a._12, b._12, c._12), star::clamp(a._13, b._13, c._13), star::clamp(a._20, b._20, c._20), star::clamp(a._21, b._21, c._21), star::clamp(a._22, b._22, c._22), star::clamp(a._23, b._23, c._23), star::clamp(a._30, b._30, c._30), star::clamp(a._31, b._31, c._31), star::clamp(a._32, b._32, c._32), star::clamp(a._33, b._33, c._33)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 2> clamp(T a, T b, T c) noexcept { return star::mat<T, 2>(star::clamp(a._00, b, c), star::clamp(a._01, b, c), star::clamp(a._10, b, c), star::clamp(a._11, b, c)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 3> clamp(T a, T b, T c) noexcept { return star::mat<T, 3>(star::clamp(a._00, b, c), star::clamp(a._01, b, c), star::clamp(a._02, b, c), star::clamp(a._10, b, c), star::clamp(a._11, b, c), star::clamp(a._12, b, c), star::clamp(a._20, b, c), star::clamp(a._21, b, c), star::clamp(a._22, b, c)); }
+	template<typename T> STAR_FUNCTION constexpr star::mat<T, 4> clamp(T a, T b, T c) noexcept { return star::mat<T, 4>(star::clamp(a._00, b, c), star::clamp(a._01, b, c), star::clamp(a._02, b, c), star::clamp(a._03, b, c), star::clamp(a._10, b, c), star::clamp(a._11, b, c), star::clamp(a._12, b, c), star::clamp(a._13, b, c), star::clamp(a._20, b, c), star::clamp(a._21, b, c), star::clamp(a._22, b, c), star::clamp(a._23, b, c), star::clamp(a._30, b, c), star::clamp(a._31, b, c), star::clamp(a._32, b, c), star::clamp(a._33, b, c)); }
+
+	STAR_FUNCTION bool badFloat(star::vec2 vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y); }
+	STAR_FUNCTION bool badFloat(star::vec3 vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y) || star::badFloat(vec.z); }
+	STAR_FUNCTION bool badFloat(star::vec4 vec) noexcept { return star::badFloat(vec.x) || star::badFloat(vec.y) || star::badFloat(vec.z) || star::badFloat(vec.w); }
+	STAR_FUNCTION bool badFloat(const star::mat2& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._10) || star::badFloat(mat._11); }
+	STAR_FUNCTION bool badFloat(const star::mat3& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._02) || star::badFloat(mat._10) || star::badFloat(mat._11) || star::badFloat(mat._12) || star::badFloat(mat._20) || star::badFloat(mat._21) || star::badFloat(mat._22); }
+	STAR_FUNCTION bool badFloat(const star::mat4& mat) noexcept { return star::badFloat(mat._00) || star::badFloat(mat._01) || star::badFloat(mat._02) || star::badFloat(mat._03) || star::badFloat(mat._10) || star::badFloat(mat._11) || star::badFloat(mat._12) || star::badFloat(mat._13) || star::badFloat(mat._20) || star::badFloat(mat._21) || star::badFloat(mat._22) || star::badFloat(mat._23) || star::badFloat(mat._30) || star::badFloat(mat._31) || star::badFloat(mat._32) || star::badFloat(mat._33); }
 
 }

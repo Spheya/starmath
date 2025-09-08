@@ -233,6 +233,8 @@ namespace star {
 
 	template<typename T> STAR_FUNCTION constexpr T min(T a, T b) noexcept { return a < b ? a : b; }
 	template<typename T> STAR_FUNCTION constexpr T max(T a, T b) noexcept { return a > b ? a : b; }
+	template<typename T> STAR_FUNCTION constexpr T clamp(T a, T min, T max) noexcept { return a < min ? min : (a > max ? max : a); }
+	template<typename T> STAR_FUNCTION constexpr T clamp01(T a) noexcept { return a < T(0) ? T(0) : (a > T(1) ? T(1) : a); }
 	template<typename T> STAR_FUNCTION constexpr T sign(T value) noexcept { return value < T(0) ? T(-1) : (value > T(0) ? T(1) : T(0)); }
 	template<typename T> STAR_FUNCTION constexpr T sqr(T value) noexcept { return value * value; }
 	template<typename T> STAR_FUNCTION constexpr T rcp(T value) noexcept { return T(1) / value; }
@@ -260,7 +262,7 @@ namespace star {
 	template<> STAR_FUNCTION double rsqrt<double>(double value) noexcept { return ::rsqrt(value); }
 #endif
 
-	STAR_FUNCTION constexpr bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
+	STAR_FUNCTION bool badFloat(float a) noexcept { return (*(unsigned*)(&a) & 0x7fffffff) >= 0x7f800000; }
 
 	template<typename T> STAR_FUNCTION constexpr T lerp(T a, T b, T t) noexcept { return t * b + (T(1) - t) * a; }
 	template<typename T, unsigned S> STAR_FUNCTION constexpr vec<T, S> lerp(vec<T, S> a, vec<T, S> b, T t) noexcept { return t * b + (T(1) - t) * a; }

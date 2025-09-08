@@ -45,15 +45,23 @@ def generate_templated_function(base_function_template, function_template, types
                 components = []
                 type_str = 'T'
                 bool_type = 'bool'
+                if not templated:
+                    type_str = 'float'
                 
                 if template['type'] == 'vec':
                     components = type['vector_components']
-                    type_str = vector_type('T', type['size'])
                     bool_type = 'star::bvec' + str(type['size'])
+                    if templated:
+                        type_str = vector_type('T', type['size'])
+                    else:
+                        type_str = 'star::vec' + str(type['size'])
                 elif template['type'] == 'mat':
                     components = type['matrix_components']
-                    type_str = matrix_type('T', type['size'])
                     bool_type = 'star::bmat' + str(type['size'])
+                    if templated:
+                        type_str = matrix_type('T', type['size'])
+                    else:
+                        type_str = 'star::mat' + str(type['size'])
                 elif template['type'] == 'sca':
                     if(processedScalar):
                         continue
